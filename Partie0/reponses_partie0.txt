@@ -1,0 +1,74 @@
+TP Partie 0 - Tests de la classe jaugeNaturel
+Binôme : Japhet / Yassir
+
+
+1.2 Que se passe-t-il si une ou plusieurs assertions sont fausses ?
+
+On a mis les deux premières assertions de testDansIntervalle à faux.
+Résultat : JUnit n'affiche qu'une seule erreur pour ce test, pas deux.
+C'est parce que, dès qu'une assertion échoue, JUnit lance une AssertionError
+et arrête la méthode de test. Les assertions suivantes ne sont jamais exécutées.
+
+Le message d'erreur donne :
+- le nom du test qui a échoué ;
+- la valeur attendue et la valeur obtenue (expected: <false> but was: <true>) ;
+- la ligne du fichier où l'assertion a échoué.
+
+
+Les questions sur l'écriture du premier test
+
+1) Comment déclarer une variable pour contenir une instance ?
+   On met le nom de la classe comme type, puis le nom de la variable :
+       jaugeNaturel jaugeVerte;
+
+2) Comment s'écrit l'instanciation ?
+   Avec new et le constructeur, dans l'ordre (vigieMin, vigieMax, depart) :
+       jaugeVerte = new jaugeNaturel(-345, 67899, 100);
+
+3) Comment envoyer un message à l'instance ?
+   variable.méthode() :
+       jaugeVerte.estBleu();
+   Dans le test, on le met directement dans l'assertion :
+       assertFalse(jaugeVerte.estBleu());
+
+
+Les tests (dans l'ordre de la documentation)
+
+- testDansIntervalle : (-345, 67899, 100) -> vert seulement.
+- testInferieurIntervalle : départ < min et départ = min -> bleu.
+- testSuperieurIntervalle : départ > max et départ = max -> rouge.
+- testDeplacer : ce test échouait au début, car incrementer() et decrementer()
+  étaient vides. On a ajouté niveau++ et niveau--, et il passe.
+  Remarque : dans la documentation, la fin du test dit « revenir dans l'intervalle »
+  mais attend rouge. On a donc testé les deux : retour au vert, puis montée
+  jusqu'à max pour obtenir rouge.
+- testLimiteVigieMaxInferieurVigieMin
+- testMaxEgaleMin
+
+Les 6 tests passent.
+
+
+L'état est-il cohérent ?
+
+Non, pas dans tous les cas.
+- Si vigieMax < vigieMin, par exemple (100, -100, 0), la jauge est bleue ET rouge
+  en même temps (0 <= 100 et 0 >= -100). Ça n'a pas de sens.
+- Si vigieMin = vigieMax = départ, par exemple (50, 50, 50), c'est pareil :
+  bleue et rouge.
+- Si vigieMin = vigieMax mais que le départ est différent, par exemple (50, 50, 10),
+  la jauge est seulement bleue : là, c'est cohérent.
+
+La classe ne vérifie pas ses paramètres. Nos tests montrent simplement ce qui se passe
+pour l'instant. Plus tard, il faudra lever une exception dans le constructeur.
+
+
+Autres cas limites auxquels on a pensé
+
+- Des valeurs négatives partout (ça marche normalement, ce sont des long).
+- De très grandes valeurs : si le niveau vaut Long.MAX_VALUE et qu'on incrémente,
+  il y a un dépassement, le niveau devient très négatif et la jauge passe de rouge à bleu.
+- Incrémenter ou décrémenter plusieurs fois de suite pour passer d'un état à l'autre.
+
+
+Couverture (EclEmma) : 97,2 %. Les 8 instructions non couvertes sont dans toString(),
+qu'on n'appelle pas dans les tests (le sujet dit qu'elle sert seulement au débogage).
