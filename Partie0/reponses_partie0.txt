@@ -1,5 +1,5 @@
 TP Partie 0 - Tests de la classe jaugeNaturel
-Binôme : Japhet / Yassir
+Binôme : Japhet KOYAKOSSO-ESSO / Yassir MAHAMAT NOUR
 
 
 1.2 Que se passe-t-il si une ou plusieurs assertions sont fausses ?
