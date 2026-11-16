@@ -1,0 +1,94 @@
+TP Partie 1 - EtatPassager et JaugeNaturel
+Binôme : Japhet KOYAKOSSO-ESSO / Yassir MAHAMAT NOUR
+
+
+1. TDD avec EtatPassager
+
+On a d'abord écrit EtatPassagerTest (les 4 tests de la doc) sans toucher à la classe.
+Au premier lancement, les 4 tests échouaient. Dans le code fourni :
+- estExterieur() renvoyait toujours false ;
+- estAssis() était inversé (monEtat != ASSIS au lieu de ==) ;
+- estDebout() renvoyait toujours false ;
+- estInterieur() renvoyait toujours false.
+
+On a corrigé une méthode après l'autre, en relançant les tests à chaque fois.
+Pour simplifier les expressions booléennes, on renvoie directement la comparaison
+(return monEtat == Etat.ASSIS;) au lieu d'écrire un if/else qui renvoie true ou false.
+Et estInterieur() réutilise estExterieur() : si on n'est pas dehors, on est dedans.
+
+
+2. Les nouvelles réalisations
+
+- JaugeNegatif : on stocke -min, -max et -niveau. Toutes les comparaisons sont donc
+  inversées, et incrementer() fait niveau-- (le vrai niveau monte, la valeur stockée descend).
+- JaugeReel : le constructeur prend des float, et min, max et niveau sont divisés par 1000,
+  donc une unité vaut 0.001. Dans les tests, on peut quand même passer des long :
+  Java les convertit tout seul en float.
+  Attention : les float ne sont pas exacts. Ici les tests passent, mais avec beaucoup
+  d'incréments ou de grandes valeurs, on pourrait avoir des erreurs d'arrondi.
+- JaugeDistance : on stocke seulement la distance au min (niveau - min) et la distance
+  au max (max - niveau). Bleu si la distance au min est <= 0, rouge si la distance au max est <= 0.
+- EtatPassagerChaine : l'état est une String ("dehors", "assis", "debout").
+  On compare avec equals() et pas avec ==, qui compare les adresses en mémoire et pas le texte.
+  Le constructeur prend une String, donc on a dû changer les new dans les tests.
+- EtatPassagerMonter : on ne s'intéresse qu'aux passagers déjà montés. La classe a donc sa
+  propre énumération avec seulement ASSIS et DEBOUT. estExterieur() renvoie toujours faux
+  et estInterieur() toujours vrai. Dans son test, creerDehors() renvoie null.
+
+Tous les tests copiés passent : ce sont des tests de non-régression.
+
+Deux problèmes posés par le copier/coller des tests :
+1) Si on corrige ou si on ajoute un test, il faut le refaire dans chaque copie.
+2) On risque d'oublier une copie, et les classes ne sont plus testées de la même façon.
+   En plus, tout ce code en double est plus long à lire.
+
+
+3. Une seule classe de tests
+
+3.1 Type / sous-type
+- Méthodes de IJauge : estRouge(), estVert(), estBleu(), incrementer(), decrementer().
+- Méthodes de IEtatPassager : estExterieur(), estAssis(), estDebout(), estInterieur().
+- Chaque classe a maintenant "implements IJauge" ou "implements IEtatPassager".
+- Ce qu'on peut modifier dans les classes de test : le type des variables.
+  On écrit IJauge jauge au lieu de JaugeNaturel jauge. Avec le polymorphisme,
+  une variable IJauge peut contenir n'importe quelle jauge. Il ne reste que les "new"
+  qui dépendent encore de la classe.
+
+3.2 Factoriser l'instanciation
+
+On a fait de IJaugeTest et IEtatPassagerTest des interfaces. Elles déclarent creerJauge()
+(ou creerAssis/creerDehors/creerDebout), setUp(), tearDown() et toutes les méthodes de test.
+Chaque classe de test (JaugeNaturelTest, JaugeNegatifTest, JaugeReelTest, JaugeDistanceTest,
+EtatPassagerTest, EtatPassagerChaineTest, EtatPassagerMonterTest) implémente l'interface.
+Les tests ne connaissent que IJauge ou IEtatPassager ; seule la méthode creerXxx() fait
+le new de la bonne classe. C'est du polymorphisme.
+Remarque : JUnit ne lit pas les annotations (@Test, @BeforeEach...) mises dans une interface,
+donc on les écrit dans chaque classe de test.
+
+creerJauge :
+- elle contient le seul new du test, par exemple return new JaugeNaturel(vigieMin, vigieMax, depart);
+  dans JaugeNaturelTest, et return new JaugeNegatif(...) dans JaugeNegatifTest ;
+- elle est publique, car elle est déclarée dans l'interface et chaque classe de test
+  doit la redéfinir ;
+- elle renvoie un IJauge (l'interface, pas la classe) ;
+- ses paramètres : (long vigieMin, long vigieMax, long depart).
+
+creerDehors(), creerAssis(), creerDebout() :
+- elles contiennent le new de la classe testée, par exemple
+  return new EtatPassager(EtatPassager.Etat.ASSIS); ou return new EtatPassagerChaine("assis");
+- elles sont publiques, pour la même raison ;
+- elles renvoient un IEtatPassager ;
+- elles n'ont pas de paramètre : c'est justement l'intérêt, puisque le type du paramètre
+  change selon la classe (enum ou String). Le nom de la méthode suffit à dire quel état on veut.
+
+Résultat : d'une classe de test à l'autre, seules les méthodes creerXxx() changent ;
+le reste du code des tests est identique.
+
+Ce qui manque encore : le code des méthodes de test est toujours recopié dans chaque
+classe de test, car une interface ne contient pas de code. La solution viendra avec
+l'héritage (une classe de test abstraite qui contient les tests, et une classe fille par
+réalisation qui ne redéfinit que creerXxx()).
+
+
+Résultat final : 39 tests, tous verts (4 classes de test de jauge x 6 tests,
+3 classes de test de passager x 5 tests).
