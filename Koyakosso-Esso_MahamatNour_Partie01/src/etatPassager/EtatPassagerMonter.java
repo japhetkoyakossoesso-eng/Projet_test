@@ -1,9 +1,6 @@
 package etatPassager;
 
-// On ne s'interesse qu'aux passagers deja montes :
-// ils sont soit assis, soit debout, jamais dehors.
 public class EtatPassagerMonter implements IEtatPassager {
-
     public enum Etat { ASSIS, DEBOUT };
 
     private final Etat monEtat;
@@ -12,7 +9,6 @@ public class EtatPassagerMonter implements IEtatPassager {
         monEtat = e;
     }
 
-    // un passager deja monte n'est jamais dehors
     public boolean estExterieur() {
         return false;
     }

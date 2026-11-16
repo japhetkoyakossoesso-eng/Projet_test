@@ -1,15 +1,12 @@
 package etatPassager;
 
-// L'etat est une chaine : "dehors", "assis" ou "debout"
 public class EtatPassagerChaine implements IEtatPassager {
-
     private final String monEtat;
 
     public EtatPassagerChaine(String e) {
         monEtat = e;
     }
 
-    // avec des String on utilise equals() et pas ==
     public boolean estExterieur() {
         return "dehors".equals(monEtat);
     }

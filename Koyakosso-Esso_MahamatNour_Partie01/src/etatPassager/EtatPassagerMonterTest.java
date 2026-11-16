@@ -7,18 +7,15 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 public class EtatPassagerMonterTest implements IEtatPassagerTest {
-
     IEtatPassager etatPassagerAssis;
     IEtatPassager etatPassagerDebout;
     IEtatPassager etatPassagerDehors;
 
-    // ces trois methodes sont les seules qui changent d'une classe de test a l'autre
     @Override
     public IEtatPassager creerAssis() {
         return new EtatPassagerMonter(EtatPassagerMonter.Etat.ASSIS);
     }
 
-    // un EtatPassagerMonter est toujours deja monte : pas de passager dehors
     @Override
     public IEtatPassager creerDehors() {
         return null;
@@ -56,7 +53,6 @@ public class EtatPassagerMonterTest implements IEtatPassagerTest {
     @Override
     @Test
     public void testEstExterieur() {
-        // personne n'est dehors
         assertFalse(etatPassagerAssis.estExterieur());
         assertFalse(etatPassagerDebout.estExterieur());
     }
@@ -80,7 +76,6 @@ public class EtatPassagerMonterTest implements IEtatPassagerTest {
     @Override
     @Test
     public void testEstInterieur() {
-        // assis ou debout, on est toujours a l'interieur
         assertTrue(etatPassagerAssis.estInterieur());
         assertTrue(etatPassagerDebout.estInterieur());
     }

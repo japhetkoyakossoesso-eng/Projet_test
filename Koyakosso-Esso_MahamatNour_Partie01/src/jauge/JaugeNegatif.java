@@ -1,12 +1,9 @@
 package jauge;
 
-// Les valeurs sont stockees avec le signe inverse (100 -> -100),
-// donc toutes les comparaisons sont a l'envers
 public class JaugeNegatif implements IJauge {
-
-    private final long min;   // = -vigieMin
-    private final long max;   // = -vigieMax
-    private long niveau;      // = -depart
+    private final long min;
+    private final long max;
+    private long niveau;
 
     public JaugeNegatif(long vigieMin, long vigieMax, long depart) {
         min = -vigieMin;
@@ -26,7 +23,6 @@ public class JaugeNegatif implements IJauge {
         return niveau >= min;
     }
 
-    // le vrai niveau monte, donc la valeur stockee descend
     public void incrementer() {
         niveau--;
     }
