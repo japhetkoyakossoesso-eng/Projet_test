@@ -1,0 +1,40 @@
+Partie 2 - Transports en commun, iteration 1 : tout doit compiler
+Binome : Japhet KOYAKOSSO-ESSO / Yassir MAHAMAT NOUR
+
+Contenu
+- src/Simple.java : programme du client (fourni, pas modifie)
+- src/tec : interfaces Usager, Transport, Bus, Passager et UsagerInvalideException (fournis)
+- src/tec/EtatPassager + EtatPassagerTest : repris de la partie 1 (version qui passe tous les tests)
+- src/tec/JaugeNaturel + JaugeNaturelTest : repris de la partie 1
+- src/tec/PassagerStandard, Autobus : versions minimales
+- src/tec/PassagerStandardTest, AutobusTest : methodes de test vides pour l'instant
+- doc/ : javadoc (javadoc -package pour voir aussi les classes privees au paquetage)
+- uml/classes-tec-v2.png : nouveau diagramme de classes (+ diagrammes fournis)
+
+3.3 Ce qu'on a change en recopiant EtatPassager et JaugeNaturel
+- package etatPassager / jauge -> package tec
+- les classes et leurs tests ne sont plus "public" (privees au paquetage, comme demande
+  dans la doc). Le constructeur et les methodes aussi.
+- on a enleve les interfaces IJauge / IEtatPassager et IJaugeTest / IEtatPassagerTest :
+  dans tec il n'y a qu'une seule jauge et un seul etat, on a garde juste les methodes
+  de fabrique creerJauge() / creerAssis()... dans les classes de test.
+
+2.3 Dependances entre classes
+- Dans monterDans() de PassagerStandard on utilise demanderPlaceAssise() puis, si le
+  passager est toujours dehors (estDehors()), demanderPlaceDebout().
+- demanderPlaceAssise() de Autobus regarde d'abord aPlaceAssise() et, s'il reste une
+  place, appelle accepterPlaceAssise() sur le passager (c'est le bus qui change l'etat).
+- Pareil dans allerArretSuivant() : le bus appelle nouvelArret() sur chaque passager,
+  le passager appelle demanderSortie() (ou demanderChangerEnXxx) sur le bus, et le bus
+  rappelle accepterSortie() (ou accepterPlaceXxx) sur le passager.
+- Donc Autobus a besoin d'un Passager et PassagerStandard a besoin d'un Bus : pour les
+  tester separement il faudra des objets faussaires (prochaine iteration).
+
+3.4.1 Test d'integration
+Simple compile et s'execute. Comme les methodes sont vides et que toString() n'est pas
+encore redefini, l'affichage donne tec.Autobus@... et tec.PassagerStandard@... au lieu du
+resultat attendu (normal a cette iteration).
+
+3.5 Fin de l'iteration
+22 tests JUnit 5 verts (5 EtatPassager, 6 JaugeNaturel, 5 PassagerStandard vides,
+6 Autobus vides).
