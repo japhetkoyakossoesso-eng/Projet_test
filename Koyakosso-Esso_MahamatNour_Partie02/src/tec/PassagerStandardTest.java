@@ -10,7 +10,6 @@ import org.junit.jupiter.api.Test;
  * pour tester sans le vrai code de Autobus.
  *
  * @author Japhet KOYAKOSSO-ESSO
- * @author Yassir MAHAMAT NOUR
  */
 class PassagerStandardTest {
 

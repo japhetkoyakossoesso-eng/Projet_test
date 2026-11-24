@@ -8,6 +8,8 @@ package tec;
  * Les instances de cette classe sont des objets constants.
  * <p>
  * Classe privée au paquetage tec (reprise de la partie 1).
+ *
+ * @author Japhet KOYAKOSSO-ESSO
  */
 class EtatPassager {
   /**

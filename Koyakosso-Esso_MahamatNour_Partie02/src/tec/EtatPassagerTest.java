@@ -9,6 +9,8 @@ import org.junit.jupiter.api.Test;
 /**
  * Tests de la classe EtatPassager (repris de la partie 1).
  * Classe privée au paquetage tec, comme EtatPassager.
+ *
+ * @author Japhet KOYAKOSSO-ESSO
  */
 class EtatPassagerTest {
 

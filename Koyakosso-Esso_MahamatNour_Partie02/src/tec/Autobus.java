@@ -7,7 +7,6 @@ package tec;
  * <p>
  * Première itération : version minimale, les corps des méthodes sont vides.
  *
- * @author Japhet KOYAKOSSO-ESSO
  * @author Yassir MAHAMAT NOUR
  */
 public class Autobus implements Transport, Bus {

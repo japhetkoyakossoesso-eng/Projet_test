@@ -38,3 +38,11 @@ resultat attendu (normal a cette iteration).
 3.5 Fin de l'iteration
 22 tests JUnit 5 verts (5 EtatPassager, 6 JaugeNaturel, 5 PassagerStandard vides,
 6 Autobus vides).
+
+Repartition du travail (regle de la section 3 : l'auteur de la jauge fait
+PassagerStandard, l'auteur d'EtatPassager fait Autobus)
+- Japhet KOYAKOSSO-ESSO (jauge en partie 1) : PassagerStandard, PassagerStandardTest,
+  recopie de EtatPassager et EtatPassagerTest dans tec.
+- Yassir MAHAMAT NOUR (EtatPassager en partie 1) : Autobus, AutobusTest,
+  recopie de JaugeNaturel et JaugeNaturelTest dans tec.
+- Ensemble : test d'integration avec Simple, javadoc, diagramme de classes.

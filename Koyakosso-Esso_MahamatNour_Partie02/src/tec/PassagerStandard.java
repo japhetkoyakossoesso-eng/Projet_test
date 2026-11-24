@@ -11,7 +11,6 @@ package tec;
  * Première itération : version minimale, les corps des méthodes sont vides.
  *
  * @author Japhet KOYAKOSSO-ESSO
- * @author Yassir MAHAMAT NOUR
  */
 public class PassagerStandard implements Usager, Passager {
 

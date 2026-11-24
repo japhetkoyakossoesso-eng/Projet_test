@@ -9,6 +9,8 @@ import org.junit.jupiter.api.Test;
 /**
  * Tests de la classe JaugeNaturel (repris de la partie 1).
  * Classe privée au paquetage tec, comme JaugeNaturel.
+ *
+ * @author Yassir MAHAMAT NOUR
  */
 class JaugeNaturelTest {
 

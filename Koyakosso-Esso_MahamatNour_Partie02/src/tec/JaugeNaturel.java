@@ -5,6 +5,8 @@ package tec;
  * Dans Autobus elle sert à compter les places assises et debout.
  * <p>
  * Classe privée au paquetage tec (reprise de la partie 1).
+ *
+ * @author Yassir MAHAMAT NOUR
  */
 class JaugeNaturel {
   private final long min;

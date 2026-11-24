@@ -9,7 +9,6 @@ import org.junit.jupiter.api.Test;
  * sont vides. Elles seront écrites quand on aura un faux passager
  * (objet faussaire) pour tester sans le vrai code de PassagerStandard.
  *
- * @author Japhet KOYAKOSSO-ESSO
  * @author Yassir MAHAMAT NOUR
  */
 class AutobusTest {
