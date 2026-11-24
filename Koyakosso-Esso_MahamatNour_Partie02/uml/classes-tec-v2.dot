@@ -1,0 +1,21 @@
+digraph tec {
+  rankdir=BT; node [shape=record, fontname="Helvetica", fontsize=10]; edge [fontname="Helvetica", fontsize=9];
+  label="Paquetage tec - iteration 1 (Partie 2)"; labelloc=t;
+  Transport [label="{«interface» Transport (public)|allerArretSuivant()}"];
+  Usager [label="{«interface» Usager (public)|nom()\lmonterDans(Transport)\l}"];
+  Bus [label="{«interface» Bus (paquetage)|aPlaceAssise()\laPlaceDebout()\ldemanderPlaceAssise(Passager)\ldemanderPlaceDebout(Passager)\ldemanderChangerEnDebout(Passager)\ldemanderChangerEnAssis(Passager)\ldemanderSortie(Passager)\l}"];
+  Passager [label="{«interface» Passager (paquetage)|nom()\lestDehors()\lestAssis()\lestDebout()\laccepterSortie()\laccepterPlaceAssise()\laccepterPlaceDebout()\lnouvelArret(Bus, int)\l}"];
+  Autobus [label="{Autobus (public)|Autobus(int, int)\l+ methodes de Transport et Bus\l}"];
+  PassagerStandard [label="{PassagerStandard (public)|PassagerStandard(String, int)\l+ methodes de Usager et Passager\l}"];
+  JaugeNaturel [label="{JaugeNaturel (paquetage)|estRouge() estVert() estBleu()\lincrementer() decrementer()\l}"];
+  EtatPassager [label="{EtatPassager (paquetage)|estExterieur() estAssis()\lestDebout() estInterieur()\l}"];
+  UsagerInvalideException [label="{UsagerInvalideException (public)|quelUsager\lquelTransport\l}"];
+  Autobus -> Transport [style=dashed, arrowhead=empty];
+  Autobus -> Bus [style=dashed, arrowhead=empty];
+  PassagerStandard -> Usager [style=dashed, arrowhead=empty];
+  PassagerStandard -> Passager [style=dashed, arrowhead=empty];
+  Autobus -> JaugeNaturel [arrowhead=open, label="2 (assis, debout)"];
+  Autobus -> Passager [arrowhead=open, label="passagers 0..*"];
+  PassagerStandard -> EtatPassager [arrowhead=open, label="etat 1"];
+  Transport -> UsagerInvalideException [style=dotted, arrowhead=open, label="leve"];
+}
