@@ -1,0 +1,63 @@
+TP Partie 3 - PassagerStandard et Autobus
+Binome : Japhet KOYAKOSSO-ESSO / Yassir MAHAMAT NOUR
+
+Repartition (comme en partie 2) :
+- Japhet : PassagerStandard, PassagerStandardTest, PassagerStandardMockTest, EtatPassager
+- Yassir : Autobus, AutobusTest, AutobusMockTest, JaugeNaturel
+
+Contenu : src (classes + tests + faux du prof), lib (jars Mockito pour le bonus),
+uml/architecture-partie3.png (diagramme de classes).
+
+
+1. Iteration 2 : instanciation et changement d'etat
+
+Combien de cas d'instanciation ?
+- PassagerStandard : 1 seul, un passager neuf est toujours dehors.
+- Autobus : 4 cas selon le nombre de places (0 ou plus) :
+  assis et debout / seulement assis / seulement debout / aucune place.
+  On a fait une methode de test par cas.
+
+Pour Autobus on compte les places avec JaugeNaturel(0, nbPlaces, 0) :
+quand la jauge est rouge le bus est plein.
+Pour PassagerStandard on change d'objet EtatPassager a chaque accepter...()
+car EtatPassager est constant.
+
+Avec null comme passager ca marche tant que le bus n'appelle rien dessus,
+sinon on a une NullPointerException. C'est pour ca qu'apres on utilise FauxPassager.
+
+
+2. Iteration 3 : interactions et tableau
+
+A quelle condition FauxPassager peut remplacer PassagerStandard ?
+Il faut qu'il implemente Passager, car Autobus ne connait que l'interface Passager.
+On a ajoute "package tec", "implements Passager, Usager" et mis les methodes en public.
+
+A quelle condition un FauxBus peut remplacer Autobus ?
+Pareil, il doit implementer Bus (et Transport pour monterDans).
+
+Comment passer l'objet receveur en parametre ?
+Avec this, par exemple bus.demanderSortie(this).
+
+Comment comparer deux chaines ?
+Avec equals (assertEquals l'utilise). == compare les references, pas le texte.
+
+Autobus garde les passagers dans un tableau de taille places assises + debout.
+Dans demanderSortie on regarde si le passager est assis ou debout avant
+d'appeler accepterSortie. Dans allerArretSuivant on parcourt une copie du
+tableau car un passager peut sortir pendant la boucle.
+
+Test d'integration : Simple donne exactement le resultat en commentaire.
+Tests : 50 tests, tous verts.
+
+
+3. Bonus Mockito
+Dans PassagerStandardMockTest et AutobusMockTest on remplace les faux par des mocks :
+mock(Passager.class), when(p.estAssis()).thenReturn(true), et verify(...) au lieu
+de regarder la variable message.
+
+
+4. Nouvelle architecture
+Voir uml/architecture-partie3.png.
+PassagerStandard implemente Usager et Passager et utilise EtatPassager.
+Autobus implemente Transport et Bus, utilise 2 JaugeNaturel et un tableau de Passager.
+Les faux implementent les memes interfaces.

@@ -1,0 +1,44 @@
+digraph tec {
+  rankdir=BT;
+  fontname="Helvetica"; label="Paquetage tec - partie 3"; labelloc=t; fontsize=14;
+  node [shape=record, fontname="Helvetica", fontsize=10];
+  edge [fontname="Helvetica", fontsize=9];
+
+  subgraph cluster_client { label="programme du client"; style=dashed; Simple [label="{Simple|+ main(String[])}"]; }
+
+  Usager [label="{«interface»\nUsager (public)|+ nom() : String\l+ monterDans(Transport)\l}"];
+  Transport [label="{«interface»\nTransport (public)|+ allerArretSuivant()\l}"];
+  Passager [label="{«interface»\nPassager|+ nom(), estDehors(), estAssis(), estDebout()\l+ accepterSortie(), accepterPlaceAssise(), accepterPlaceDebout()\l+ nouvelArret(Bus, int)\l}"];
+  Bus [label="{«interface»\nBus|+ aPlaceAssise(), aPlaceDebout()\l+ demanderPlaceAssise(Passager), demanderPlaceDebout(Passager)\l+ demanderChangerEnAssis(Passager), demanderChangerEnDebout(Passager)\l+ demanderSortie(Passager)\l}"];
+
+  PassagerStandard [label="{PassagerStandard|- nom : String\l- destination : int\l- etat : EtatPassager\l|+ monterDans(Transport)\l+ nouvelArret(Bus, int)\l+ toString()\l}"];
+  Autobus [label="{Autobus|- jaugeAssis : JaugeNaturel\l- jaugeDebout : JaugeNaturel\l- passagers : Passager[]\l- numeroArret : int\l|+ demander...(Passager)\l+ allerArretSuivant()\l+ toString()\l}"];
+
+  EtatPassager [label="{EtatPassager|estExterieur(), estAssis()\lestDebout(), estInterieur()\l}"];
+  JaugeNaturel [label="{JaugeNaturel|estRouge(), estVert(), estBleu()\lincrementer(), decrementer()\l}"];
+  UsagerInvalideException [label="{UsagerInvalideException|+ quelUsager : Usager\l+ quelTransport : Transport\l}"];
+  Exception [label="java.lang.Exception", shape=box];
+
+  subgraph cluster_tests { label="tests du développeur (faussaires)"; style=dashed; color=gray40;
+    FauxPassager [label="{FauxPassager|status, message\l}"];
+    FauxBus [label="{FauxBusVide / FauxBusPlein\lFauxBusAssis / FauxBusDebout|message\l}"];
+  }
+
+  PassagerStandard -> Usager [arrowhead=empty, style=dashed];
+  PassagerStandard -> Passager [arrowhead=empty, style=dashed];
+  Autobus -> Transport [arrowhead=empty, style=dashed];
+  Autobus -> Bus [arrowhead=empty, style=dashed];
+  FauxPassager -> Passager [arrowhead=empty, style=dashed];
+  FauxPassager -> Usager [arrowhead=empty, style=dashed];
+  FauxBus -> Bus [arrowhead=empty, style=dashed];
+  FauxBus -> Transport [arrowhead=empty, style=dashed];
+
+  PassagerStandard -> EtatPassager [arrowhead=diamond, label="1"];
+  Autobus -> JaugeNaturel [arrowhead=diamond, label="2"];
+  Autobus -> Passager [arrowhead=odiamond, label="0..*  (tableau)"];
+  Passager -> Bus [style=dashed, arrowhead=open, label="«utilise»"];
+  Bus -> Passager [style=dashed, arrowhead=open, label="«utilise»"];
+  UsagerInvalideException -> Exception [arrowhead=empty];
+  Simple -> Usager [style=dashed, arrowhead=open, label="«utilise»"];
+  Simple -> Transport [style=dashed, arrowhead=open, label="«utilise»"];
+}
