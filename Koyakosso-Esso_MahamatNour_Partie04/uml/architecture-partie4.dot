@@ -1,0 +1,62 @@
+digraph tec {
+  rankdir=BT;
+  fontname="Helvetica"; label="Paquetage tec - partie 4"; labelloc=t; fontsize=14;
+  node [shape=record, fontname="Helvetica", fontsize=10];
+  edge [fontname="Helvetica", fontsize=9];
+
+  subgraph cluster_client { label="programme du client"; style=dashed; Simple [label="{Simple|+ main(String[])}"]; }
+
+  subgraph cluster_public { label="partie publique du paquetage tec"; style=bold; color=blue;
+    Usager [label="{«interface»\nUsager|+ nom() : String\l+ monterDans(Transport)\l}"];
+    Transport [label="{«interface»\nTransport|+ allerArretSuivant()\l}"];
+    FabriqueTec [label="{FabriqueTec|- FabriqueTec()\l|+ faireAutobus(int, int) : Transport\l+ faireAutobus(int) : Transport\l+ fairePassagerStandard(String, int) : Usager\l+ fairePassagerStandard(int) : Usager\l}"];
+    UsagerInvalideException [label="{UsagerInvalideException|+ quelUsager : Usager\l+ quelTransport : Transport\l}"];
+  }
+
+  Passager [label="{«interface»\nPassager|nom(), estDehors(), estAssis(), estDebout()\laccepterSortie(), accepterPlaceAssise(), accepterPlaceDebout()\lnouvelArret(Bus, int)\l}"];
+  Bus [label="{«interface»\nBus|aPlaceAssise(), aPlaceDebout()\ldemanderPlaceAssise(Passager), demanderPlaceDebout(Passager)\ldemanderChangerEnAssis(Passager), demanderChangerEnDebout(Passager)\ldemanderSortie(Passager)\l}"];
+
+  PassagerStandard [label="{PassagerStandard|- nom : String\l- destination : int\l- etat : EtatPassager\l|PassagerStandard(String, int)\lPassagerStandard(int)\l+ monterDans(Transport)\l+ nouvelArret(Bus, int)\l+ toString()\l}"];
+  Autobus [label="{Autobus|- jaugeAssis : JaugeNaturel\l- jaugeDebout : JaugeNaturel\l- passagers : Passager[]\l- numeroArret : int\l|Autobus(int, int)\lAutobus(int)\l+ demander...(Passager)\l+ allerArretSuivant()\l- verifierEntree(Passager)\l- verifierDansLeBus(Passager)\l+ toString()\l}"];
+
+  EtatPassager [label="{EtatPassager|estExterieur(), estAssis()\lestDebout(), estInterieur()\l}"];
+  JaugeNaturel [label="{JaugeNaturel|estRouge(), estVert(), estBleu()\lincrementer(), decrementer()\l}"];
+  Exception [label="java.lang.Exception", shape=box];
+  RuntimeEx [label="IllegalArgumentException\nIllegalStateException\n(java.lang.RuntimeException)", shape=box];
+
+  subgraph cluster_tests { label="tests du développeur (faussaires)"; style=dashed; color=gray40;
+    FauxPassager [label="{FauxPassager|status, message\l}"];
+    FauxPassagerException [label="{FauxPassagerException|nouvelArret() lève une exception\l}"];
+    FauxBus [label="{FauxBusVide / FauxBusPlein\lFauxBusAssis / FauxBusDebout|message\l}"];
+    FauxBusException [label="{FauxBusException|demanderPlaceAssise() lève une exception\l}"];
+    FauxTransport [label="{FauxTransport|(Transport mais pas Bus)\l}"];
+  }
+
+  PassagerStandard -> Usager [arrowhead=empty, style=dashed];
+  PassagerStandard -> Passager [arrowhead=empty, style=dashed];
+  Autobus -> Transport [arrowhead=empty, style=dashed];
+  Autobus -> Bus [arrowhead=empty, style=dashed];
+  FauxPassager -> Passager [arrowhead=empty, style=dashed];
+  FauxPassager -> Usager [arrowhead=empty, style=dashed];
+  FauxPassagerException -> FauxPassager [arrowhead=empty];
+  FauxBus -> Bus [arrowhead=empty, style=dashed];
+  FauxBus -> Transport [arrowhead=empty, style=dashed];
+  FauxBusException -> FauxBus [arrowhead=empty];
+  FauxTransport -> Transport [arrowhead=empty, style=dashed];
+
+  PassagerStandard -> EtatPassager [arrowhead=diamond, label="1"];
+  Autobus -> JaugeNaturel [arrowhead=diamond, label="2"];
+  Autobus -> Passager [arrowhead=odiamond, label="0..*  (tableau)"];
+  Passager -> Bus [style=dashed, arrowhead=open, label="«utilise»"];
+  Bus -> Passager [style=dashed, arrowhead=open, label="«utilise»"];
+  FabriqueTec -> Autobus [style=dashed, arrowhead=open, label="«crée»"];
+  FabriqueTec -> PassagerStandard [style=dashed, arrowhead=open, label="«crée»"];
+  UsagerInvalideException -> Exception [arrowhead=empty];
+  Autobus -> RuntimeEx [style=dashed, arrowhead=open, label="«lève»"];
+  PassagerStandard -> RuntimeEx [style=dashed, arrowhead=open, label="«lève»"];
+  Autobus -> UsagerInvalideException [style=dashed, arrowhead=open, label="«lève» allerArretSuivant"];
+  PassagerStandard -> UsagerInvalideException [style=dashed, arrowhead=open, label="«lève» monterDans"];
+  Simple -> FabriqueTec [style=dashed, arrowhead=open, label="«utilise»"];
+  Simple -> Usager [style=dashed, arrowhead=open, label="«utilise»"];
+  Simple -> Transport [style=dashed, arrowhead=open, label="«utilise»"];
+}

@@ -1,0 +1,201 @@
+TP Partie 4 - Les exceptions et les tests
+Binome : Japhet KOYAKOSSO-ESSO / Yassir MAHAMAT NOUR
+
+Repartition (comme en partie 3) :
+- Japhet : PassagerStandard, PassagerStandardTest, PassagerStandardExceptionTest,
+  EtatPassager, faussaires FauxBusException et FauxTransport
+- Yassir : JaugeNaturel (tec), faussaire FauxPassagerException
+- Ensemble : partie 1 sur les jauges (package jauge), FabriqueTec,
+  Autobus, AutobusTest, AutobusExceptionTest, AutobusMockTest
+
+Contenu : src/jauge (classes jauge recopiees de la partie 1, modifiees pour la 1re partie),
+src/tec (paquetage tec, iteration 4), src/Simple.java (client), lib (jars Mockito),
+uml/architecture-partie4.png (diagramme de classes).
+Tests : 100 tests, 99 verts + 1 desactive expres (voir 1.3).
+Simple donne toujours exactement le resultat en commentaire.
+
+
+=== 1. Premiere experimentation (package jauge) ===
+
+1.1 Lever une exception
+On a enleve testLimiteVigieMaxInferieurVigieMin() et testMaxEgaleMin() de JaugeNaturelTest
+(et de l'interface IJaugeTest, sinon JaugeNaturelTest ne compile plus ; les autres
+jauges gardent leurs tests). Le constructeur de JaugeNaturel leve
+IllegalArgumentException si vigieMin >= vigieMax.
+
+Pourquoi une seule exception est levee et pas les deux ?
+Quand creerJauge(78, 13, 0) leve l'exception, l'execution de la methode s'arrete tout de
+suite et l'exception remonte dans la pile d'appel (jusqu'a JUnit). La ligne suivante
+creerJauge(-45, -45, -45) n'est donc jamais executee.
+
+1.2 Capturer une exception
+Pourquoi deux blocs try/catch ?
+Avec un seul try, la premiere exception fait sauter directement dans le catch : le
+deuxieme cas n'est jamais teste. Avec un try/catch par cas, chaque instanciation
+invalide est verifiee separement.
+Dans chaque try on met fail("...") juste apres la creation : si aucune exception n'est
+levee, le test est en echec avec ce message (on l'a verifie en enlevant le if du
+constructeur).
+
+Valeur de inverse et egale dans le catch ?
+Elles valent null : le constructeur n'a pas fini, donc l'affectation n'a jamais eu lieu.
+On le verifie avec assertNull(inverse) et assertNull(egale).
+
+Comment declarer les variables pour les utiliser dans le try et le catch ?
+Il faut les declarer avant le try (sinon elles n'existent que dans le bloc try) et les
+initialiser a null (sinon le compilateur dit qu'elles ne sont peut-etre pas initialisees).
+
+1.3 Exception controlee
+Classe de base de NullPointerException ?
+RuntimeException (NullPointerException -> RuntimeException -> Exception -> Throwable).
+
+Compiler et executer : ca compile sans rien ajouter. La methode est privee et n'est pas
+un @Test, donc elle n'est jamais appelee et il ne se passe rien. Si on l'appelle dans un
+test, le test est en erreur avec la NullPointerException "Attention".
+
+Pourquoi ClassNotFoundException est controlee et pas NullPointerException ?
+ClassNotFoundException herite de Exception mais pas de RuntimeException, donc le
+compilateur oblige soit a la capturer (catch), soit a la declarer (throws).
+Les RuntimeException sont des erreurs de programmation qui peuvent arriver presque
+partout (null, indice de tableau...), le compilateur ne les verifie pas.
+
+Comment corriger les autres erreurs sans capturer l'exception ?
+Chaque methode qui appelle testExceptionControlee() doit aussi declarer
+throws ClassNotFoundException (l'exception est propagee). Une methode @Test peut avoir
+une clause throws, comme setUp() throws Exception.
+
+Executer les tests :
+le test qui appelle la methode (testAppelExceptionControlee) est en ERREUR, pas en
+echec : ce n'est pas une assertion qui rate, c'est une exception non capturee que JUnit
+recoit. On l'a laisse dans le code avec @Disabled pour garder la barre verte.
+
+
+=== 2. Quatrieme iteration du paquetage tec ===
+
+2.1 Cas d'erreur
+Instanciations et methodes de Bus et Passager -> exceptions non controlees
+(IllegalArgumentException pour un mauvais parametre, IllegalStateException pour un etat
+incoherent) :
+
+JaugeNaturel(min, max, depart)    min >= max                          IllegalArgument
+EtatPassager(e)                   e null                              IllegalArgument
+PassagerStandard(nom, dest)       nom null ou vide, destination <= 0  IllegalArgument
+Autobus(assis, debout)            nombre de places negatif            IllegalArgument
+accepterSortie()                  passager deja dehors                IllegalState
+accepterPlaceAssise()             deja assis                          IllegalState
+accepterPlaceDebout()             deja debout                         IllegalState
+nouvelArret(bus, n)               bus null                            IllegalArgument
+                                  passager dehors                     IllegalState
+                                  destination < numero d'arret        IllegalState
+demanderPlaceAssise/Debout(p)     p null                              IllegalArgument
+                                  p pas dehors                        IllegalState
+                                  p deja stocke dans le bus           IllegalState
+demanderChangerEnDebout(p)        p pas dans ce bus / pas assis       IllegalState
+demanderChangerEnAssis(p)         p pas dans ce bus / pas debout      IllegalState
+demanderSortie(p)                 p pas dans ce bus / ni assis ni debout  IllegalState
+
+monterDans() et allerArretSuivant() -> exception controlee UsagerInvalideException :
+- monterDans(t) : t null, passager pas dehors, t n'est pas un Bus (ClassCastException,
+  probleme de conversion de type), ou le bus leve une exception.
+  Le code est dans un try, on capture RuntimeException et on leve a la place
+  new UsagerInvalideException(message, this, t).
+- allerArretSuivant() : si un passager leve une exception dans nouvelArret(), on la
+  capture et on leve UsagerInvalideException(message, usager, this).
+  Comme Passager n'herite pas de Usager, on teste instanceof avant le cast.
+
+Faussaires ajoutes pour tester :
+- FauxPassagerException : nouvelArret() leve une IllegalStateException
+- FauxBusException : demanderPlaceAssise() leve une IllegalStateException
+- FauxTransport : un Transport qui n'est pas un Bus
+Les tests d'erreur sont dans PassagerStandardExceptionTest et AutobusExceptionTest.
+On utilise assertThrows (JUnit 5) qui fait le try/catch + fail() de la partie 1 en une
+ligne, et renvoie l'exception pour verifier quelUsager et quelTransport.
+
+Attention : avec JaugeNaturel qui refuse min = max, new Autobus(0, 0) plantait
+(JaugeNaturel(0, 0, 0)). On a mis vigieMin = -1 dans Autobus, ca ne change rien car on
+n'utilise que estRouge().
+
+2.2 Masquage d'information
+Ce que le client devrait voir : Usager, Transport, UsagerInvalideException.
+En partie 3, Autobus et PassagerStandard etaient publiques, donc le client voyait aussi
+leurs constructeurs et toutes leurs methodes publiques.
+
+Probleme de portee : les methodes d'une interface sont forcement publiques. Comme
+Autobus implemente Bus, ses methodes aPlaceAssise(), demanderSortie()... doivent etre
+public (on ne peut pas reduire la visibilite). Pareil pour PassagerStandard avec
+accepterSortie(), accepterPlaceAssise()... Donc meme si Bus et Passager sont privees au
+paquetage, le client peut ecrire new PassagerStandard("x", 3).accepterPlaceAssise() et
+mettre un passager assis sans bus.
+
+Solution : Autobus et PassagerStandard ne sont plus publiques (classes et constructeurs
+de portee paquetage). On ajoute une classe publique FabriqueTec avec des methodes static
+faireAutobus(...) qui renvoie un Transport et fairePassagerStandard(...) qui renvoie un
+Usager. Le client ne manipule plus que les interfaces publiques. Simple a ete modifie
+pour passer par FabriqueTec.
+
+Desavantages :
+- le client ne peut plus faire new, ni heriter de nos classes
+- il faut ajouter des methodes dans FabriqueTec a chaque nouvelle classe ou nouveau
+  constructeur (par exemple pour de nouveaux caracteres de passager), donc modifier du
+  code existant
+- un peu plus de code et une classe de plus
+
+2.3 Remaniement : deuxieme constructeur
+Autobus(int nbPlace) { this(nbPlace, nbPlace); }
+PassagerStandard(int destination) {
+  this(PassagerStandard.class.getSimpleName() + destination, destination);
+}
+this(...) appelle l'autre constructeur, donc pas de code d'initialisation recopie.
+Il doit etre la premiere instruction, et on ne peut pas utiliser this ou getClass()
+dans ses arguments, c'est pour ca qu'on utilise PassagerStandard.class.
+
+Trace de FabriqueTec.faireAutobus(3) :
+faireAutobus(3) -> new Autobus(3) -> this(3, 3) -> Autobus(int, int) : verification des
+places, 2 JaugeNaturel(-1, 3, 0), tableau de 6 cases, numeroArret = 0 -> retour dans
+Autobus(int) (rien d'autre) -> l'objet est renvoye comme Transport.
+Trace de new PassagerStandard(7) :
+calcul de "PassagerStandard" + 7 = "PassagerStandard7" -> this("PassagerStandard7", 7)
+-> verification du nom et de la destination, etat DEHORS -> retour dans
+PassagerStandard(int).
+
+Dans quel cas faut-il tester ce nouveau code ?
+Quand le nouveau constructeur fait quelque chose en plus de deleguer. Pour Autobus(int)
+il ne fait qu'appeler l'autre, qui est deja teste : on verifie juste que nbPlace sert
+pour les assis et les debout (testInstanciationUnParametre). Pour PassagerStandard(int)
+il calcule le nom, donc on teste le nom (testInstanciationDestination). Si un jour le
+constructeur avait son propre code d'initialisation, il faudrait refaire tous les tests
+d'instanciation avec lui.
+
+2.4 Fin de l'iteration
+Duplication de code :
+- JaugeNaturel et EtatPassager existent en double : dans jauge / etatPassager
+  (partie 1) et recopiees dans tec. Une correction (comme le if du constructeur) doit
+  etre faite deux fois.
+- dans Autobus, demanderPlaceAssise/demanderPlaceDebout et demanderChangerEnAssis/
+  demanderChangerEnDebout sont presque identiques ; pareil pour les 4 FauxBus.
+- si on ajoute d'autres caracteres de passager, il faudra recopier tout PassagerStandard
+  (seuls monterDans() et nouvelArret() changent).
+
+Duplication d'instance :
+dans PassagerStandard, a chaque accepterXxx() on cree un nouvel EtatPassager. Or il n'y
+a que 3 etats possibles et les objets sont constants : on pourrait partager 3 instances
+(constantes static final) au lieu d'en creer une a chaque changement de place.
+
+Autres problemes notes :
+- vigieMin = -1 dans Autobus pour contourner la nouvelle exception de JaugeNaturel
+- on capture RuntimeException en entier dans monterDans/allerArretSuivant, donc un vrai
+  bug (NullPointerException) est aussi transforme en UsagerInvalideException
+- dans allerArretSuivant, des qu'un passager plante, les passagers suivants ne sont pas
+  prevenus de l'arret
+- la recherche d'un passager dans le tableau est lineaire
+
+
+=== 3. Nouvelle architecture ===
+Voir uml/architecture-partie4.png.
+- Partie publique : Usager, Transport, UsagerInvalideException et la nouvelle
+  FabriqueTec. Le client (Simple) n'utilise que ca.
+- Autobus et PassagerStandard sont maintenant privees au paquetage ; elles levent
+  IllegalArgumentException / IllegalStateException, et UsagerInvalideException dans
+  monterDans() et allerArretSuivant().
+- Nouveaux faussaires pour les tests : FauxPassagerException, FauxBusException,
+  FauxTransport.
