@@ -1,0 +1,42 @@
+digraph tec {
+  rankdir=BT;
+  fontname="Helvetica"; label="Paquetage tec - partie 5 (heritage)"; labelloc=t; fontsize=14;
+  node [shape=record, fontname="Helvetica", fontsize=10];
+  edge [fontname="Helvetica", fontsize=9];
+
+  Usager [label="{«interface»\nUsager|+ nom() : String\l+ monterDans(Transport)\l}"];
+  Passager [label="{«interface»\nPassager|nom(), estDehors(), estAssis(), estDebout()\laccepterSortie(), accepterPlaceAssise(), accepterPlaceDebout()\lnouvelArret(Bus, int)\l}"];
+  Bus [label="{«interface»\nBus|demanderPlaceAssise(), demanderPlaceDebout()\ldemanderChangerEnAssis(), demanderChangerEnDebout()\ldemanderSortie()\l}"];
+
+  PassagerAbstrait [label="{«abstract»\nPassagerAbstrait|- nom : String\l- destination : int\l- etat : EtatPassager\l|PassagerAbstrait(String, int)\l# destination() : int  «final»\l+ nom(), estDehors(), estAssis(), estDebout()  «final»\l+ accepterSortie/PlaceAssise/PlaceDebout()  «final»\l+ monterDans(Transport)  «final» (patron de méthode)\l+ nouvelArret(Bus, int)  «final» (patron de méthode)\l# choixPlaceMontee(Bus)  «abstract» (méthode socle)\l# choixChangerPlace(Bus, int)  «abstract» (méthode socle)\l+ toString()  «final»\l}"];
+
+  PassagerStandard [label="{«final»\nPassagerStandard|PassagerStandard(String, int)\lPassagerStandard(int)\l# choixPlaceMontee(Bus)\l# choixChangerPlace(Bus, int)\l}"];
+  PassagerStresse [label="{«final»\nPassagerStresse|PassagerStresse(String, int)\lPassagerStresse(int)\l# choixPlaceMontee(Bus)\l# choixChangerPlace(Bus, int)\l}"];
+  PassagerLunatique [label="{«final»\nPassagerLunatique|PassagerLunatique(String, int)\lPassagerLunatique(int)\l# choixPlaceMontee(Bus)\l# choixChangerPlace(Bus, int)\l}"];
+
+  EtatPassager [label="{EtatPassager|estExterieur(), estAssis(), estDebout()\l}"];
+  FabriqueTec [label="{FabriqueTec|+ faireAutobus(...) : Transport\l+ fairePassagerStandard(...) : Usager\l+ fairePassagerStresse(...) : Usager\l+ fairePassagerLunatique(...) : Usager\l}"];
+
+  subgraph cluster_tests { label="tests du développeur"; style=dashed; color=gray40;
+    PassagerAbstraitTest [label="{«abstract»\nPassagerAbstraitTest|# creerPassager(String, int) : PassagerAbstrait  «abstract»\l(méthode de fabrication)\l|tests communs + tests des exceptions\l}"];
+    PassagerStandardTest [label="{PassagerStandardTest|# creerPassager(...)\l|tests spécifiques\l}"];
+    PassagerStresseTest [label="{PassagerStresseTest|# creerPassager(...)\l|tests spécifiques\l}"];
+    PassagerLunatiqueTest [label="{PassagerLunatiqueTest|# creerPassager(...)\l|tests spécifiques\l}"];
+  }
+
+  PassagerAbstrait -> Usager [arrowhead=empty, style=dashed];
+  PassagerAbstrait -> Passager [arrowhead=empty, style=dashed];
+  PassagerStandard -> PassagerAbstrait [arrowhead=empty];
+  PassagerStresse -> PassagerAbstrait [arrowhead=empty];
+  PassagerLunatique -> PassagerAbstrait [arrowhead=empty];
+  PassagerAbstrait -> EtatPassager [arrowhead=diamond, label="1"];
+  Passager -> Bus [style=dashed, arrowhead=open, label="«utilise»"];
+  FabriqueTec -> PassagerStandard [style=dashed, arrowhead=open, label="«crée»"];
+  FabriqueTec -> PassagerStresse [style=dashed, arrowhead=open, label="«crée»"];
+  FabriqueTec -> PassagerLunatique [style=dashed, arrowhead=open, label="«crée»"];
+
+  PassagerStandardTest -> PassagerAbstraitTest [arrowhead=empty];
+  PassagerStresseTest -> PassagerAbstraitTest [arrowhead=empty];
+  PassagerLunatiqueTest -> PassagerAbstraitTest [arrowhead=empty];
+  PassagerAbstraitTest -> PassagerAbstrait [style=dashed, arrowhead=open, label="«teste»"];
+}

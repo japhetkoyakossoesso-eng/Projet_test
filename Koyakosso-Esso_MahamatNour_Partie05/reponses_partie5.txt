@@ -1,0 +1,162 @@
+TP Partie 5 - Heritage et factorisation
+Binome : Japhet KOYAKOSSO-ESSO / Yassir MAHAMAT NOUR
+
+Repartition (on a travaille en parallele sur le meme probleme) :
+- Ensemble : PassagerAbstrait, PassagerAbstraitTest (le code commun)
+- Japhet : PassagerStandard (+Test), PassagerStresse (+Test)
+- Yassir : PassagerLunatique (+Test)
+
+Contenu : src/tec (paquetage tec, iteration 5), src/jauge (inchange), src/Simple.java,
+lib (jars Mockito), uml/architecture-partie5.png (diagramme de classes).
+Tests : 158 tests, 157 verts + 1 desactive expres (le meme qu'en partie 4, 1.3).
+Simple donne toujours exactement le resultat en commentaire.
+
+
+1. Nouvelle architecture
+
+1.1 Premiere solution : une seule classe (variable entiere 0/1/2 + if/switch)
+- Duplication : il y en a peu, mais monterDans() et nouvelArret() deviennent des gros
+  switch ou tout est melange.
+- Ajouter un caractere : impossible sans modifier PassagerStandard (nouvelle valeur,
+  nouveau cas dans chaque switch). On risque de casser les caracteres qui marchaient.
+  Et un PassagerStandard qui se comporte en lunatique, le nom de la classe ment.
+Conclusion : les deux preoccupations ne sont pas respectees (surtout la deuxieme).
+
+1.2 Deuxieme solution : relation type/sous-type (copier/coller)
+- Ajouter un caractere : oui, sans toucher au code existant (nouvelle classe qui
+  implemente Usager et Passager).
+- Mais tout le code est duplique (nom, etat, accepter...(), toString, verifications).
+  Une erreur corrigee dans une classe doit etre corrigee dans toutes les autres.
+Conclusion : la deuxieme preoccupation est respectee, pas la premiere.
+
+1.3 Troisieme solution : heritage de PassagerStandard
+- Ajouter un caractere : oui, on herite et on redefinit monterDans() et nouvelArret().
+- Moins de duplication : les accesseurs, accepter...(), toString sont herites.
+Code encore duplique : dans monterDans() et nouvelArret() redefinies, il faut recopier
+les verifications (transport null, deja dedans, conversion en Bus, try/catch vers
+UsagerInvalideException, bus null, passager dehors, destination depassee) et la sortie
+a l'arret de destination. Seul le choix de la place change vraiment.
+De plus PassagerStandard n'est qu'un caractere : on ne voit pas ce qui est commun et ce
+qui est variable, et un PassagerStresse "est un" PassagerStandard, ce qui est faux.
+D'ou la classe de base PassagerAbstrait.
+
+Diagramme de classes : uml/architecture-partie5.png (et le .dot).
+
+
+2. Realisation
+
+2.1 Une classe de base abstraite
+
+Comment rendre la destination accessible aux classes derivees ?
+Deux possibilites : declarer la variable protected, ou la laisser private et ajouter une
+methode qui renvoie sa valeur. On a choisi la methode :
+  protected final int destination()
+La variable reste privee (encapsulation) : les sous-classes peuvent lire la destination
+mais pas la modifier. Une methode est preferable quand on veut seulement donner la valeur
+(lecture seule) ou garder la possibilite de changer la representation interne plus tard.
+Elle est protected car seules les sous-classes en ont besoin (le client ne doit pas la
+voir), et final pour qu'une sous-classe ne puisse pas mentir sur la destination.
+(Remarque : en Java protected donne aussi l'acces au paquetage tec.)
+
+Apres le remaniement, les tests de PassagerStandard passaient toujours (tests de non
+regression).
+
+Pourquoi l'appel au constructeur de la classe de base est-il necessaire ?
+Les variables nom, destination et etat sont privees dans PassagerAbstrait : seule
+PassagerAbstrait peut les initialiser, et c'est son constructeur qui fait les
+verifications (nom vide, destination <= 0). Un objet PassagerStandard contient la partie
+PassagerAbstrait, il faut donc la construire en premier avec super(nom, destination).
+
+Si le corps du constructeur de PassagerStandard est vide, on obtient :
+  error: constructor PassagerAbstrait in class PassagerAbstrait cannot be applied to given types;
+    required: String,int
+    found:    no arguments
+Explication : quand on n'ecrit pas super(nom, destination), le compilateur ajoute tout seul super()
+(sans argument) au debut du constructeur. Or PassagerAbstrait n'a pas de constructeur
+sans argument (on a defini PassagerAbstrait(String, int), donc il n'y a plus de
+constructeur par defaut). L'appel super() n'existe pas, d'ou l'erreur.
+
+2.2 Definir ce qu'il faut parametrer
+
+Code des deux methodes pour chaque caractere (version "monterDans/nouvelArret
+redefinies", avant les methodes socles) : la partie verifications est la meme partout,
+seul le choix change :
+- Standard : a la montee il demande une place assise, et s'il est toujours dehors une
+  place debout. Au dernier arret avant sa destination, s'il est assis il demande
+  demanderChangerEnDebout.
+- Stresse : a la montee il demande seulement une place assise (assis ou rien). Quand
+  destination - arret <= 3 et qu'il est assis, il demande demanderChangerEnDebout.
+- Lunatique : a la montee il demande seulement une place debout (debout ou rien). A chaque
+  arret, s'il est assis il demande demanderChangerEnDebout, sinon demanderChangerEnAssis.
+Dans les trois cas : a la destination il demande la sortie.
+
+Comment factoriser le code commun obligatoire ?
+On le met dans monterDans() et nouvelArret() de PassagerAbstrait (verifications,
+conversion en Bus, exception controlee, sortie a la destination), et ces methodes
+appellent choixPlaceMontee(b) / choixChangerPlace(b, arret) pour la partie variable.
+
+1. Pourquoi les declarer abstraites ?
+   Il n'y a pas de comportement par defaut raisonnable, et abstract oblige chaque
+   sous-classe a fournir son code (sinon elle ne compile pas). On ne peut pas oublier.
+2. Privees, publiques ou protegees ?
+   Protegees. Pas private : une methode privee n'est pas visible des sous-classes donc ne
+   peut pas etre redefinie (et abstract private est interdit). Pas public : le client ne
+   doit pas pouvoir les appeler directement, sinon il contourne les verifications de
+   monterDans() / nouvelArret().
+3/4. monterDans() appelle choixPlaceMontee(b), nouvelArret() appelle choixChangerPlace().
+5/6. Redefinies dans PassagerStandard, compile et teste : tout est vert.
+
+Passager standard precise : il prefere s'asseoir s'il y a de la place, et au dernier arret
+avant sa destination, s'il est assis, il se met debout. Simple donne le meme resultat
+qu'avant : a l'arret 4 Kaylee (destination 5) voudrait se lever mais il n'y a plus de
+place debout (Jayne et
+Inara sont debout, Kaylee est prevenue avant que Jayne sorte), elle reste assise.
+
+Pourquoi declarer les autres methodes de PassagerAbstrait comme finales ?
+Elles contiennent le code commun et les verifications : une sous-classe ne doit pas
+pouvoir les redefinir (sinon elle peut casser la coherence de l'etat ou oublier les
+verifications). Le cadre de variation, ce sont uniquement les deux methodes abstraites.
+monterDans() et nouvelArret() sont aussi finales : ce sont les patrons de methode.
+
+Pourquoi declarer PassagerStandard, PassagerStresse et PassagerLunatique comme finales ?
+Ce sont des caracteres complets, pas des classes de base. Un nouveau caractere doit
+heriter de PassagerAbstrait, pas d'un autre caractere (sinon on retombe dans la solution
+1.3). Ca evite aussi qu'une sous-classe change leur comportement sans qu'on le sache.
+
+2.3 Factoriser les tests
+
+3. Nombre de tests de PassagerStandardTest juste apres l'heritage (classe abstraite vide) :
+   13 tests (les memes qu'en partie 4).
+4. Apres deplacement des tests communs dans PassagerAbstraitTest : toujours 13 tests.
+   Pourquoi toujours le meme nombre ? JUnit execute aussi les methodes @Test heritees :
+   on a seulement deplace du code, pas ajoute ni supprime de test. Si le nombre change,
+   c'est qu'on a perdu (ou duplique) un test en route.
+
+Pourquoi creerPassager() renvoie PassagerAbstrait et pas Passager ou Usager ?
+Les tests ont besoin des methodes des deux interfaces (monterDans() de Usager, estAssis(),
+accepter...(), nouvelArret() de Passager) et aussi de choixPlaceMontee() /
+choixChangerPlace(). PassagerAbstrait est le seul type qui a tout ca, sans conversion.
+
+Ajout des tests sur les exceptions : les tests de PassagerStandardExceptionTest (partie 4)
+valent pour tous les caracteres, on les a mis dans PassagerAbstraitTest et on a supprime
+PassagerStandardExceptionTest.
+Le faussaire FauxBusException leve maintenant aussi une exception dans
+demanderPlaceDebout() (le lunatique ne demande que debout).
+
+Tests plus generaux dans PassagerAbstraitTest : pour monterDans() on ne sait pas quelle
+place le caractere demande, donc on verifie assertNotEquals("???", bus.message) au lieu
+d'une egalite exacte.
+
+Les tests specifiques (PassagerStandardTest, PassagerStresseTest, PassagerLunatiqueTest)
+appellent directement choixPlaceMontee() / choixChangerPlace() avec les faux bus du prof :
+chaque classe de test verifie le code de sa classe.
+
+Nombre de tests par classe (21 herites de PassagerAbstraitTest + specifiques) :
+- PassagerStandardTest  : 21 + 8 = 29
+- PassagerStresseTest   : 21 + 7 = 28
+- PassagerLunatiqueTest : 21 + 6 = 27
+
+Design patterns vus :
+- monterDans() / nouvelArret() : patron de methode (template method)
+- choixPlaceMontee() / choixChangerPlace() : methodes socles (hook method)
+- creerPassager() dans les tests : methode de fabrication (factory method)
